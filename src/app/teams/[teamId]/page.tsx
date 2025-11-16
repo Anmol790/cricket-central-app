@@ -6,12 +6,13 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 
-export default function TeamDetailsPage({ params }: { params: { teamId: string } }) {
-  const team = getTeamById(params.teamId);
+export default async function TeamDetailsPage({ params }: { params: { teamId: string } }) {
+  const awaitedParams = await params;
+  const team = getTeamById(awaitedParams.teamId);
   if (!team) {
     notFound();
   }
-  const players = getPlayersByTeamId(params.teamId);
+  const players = getPlayersByTeamId(awaitedParams.teamId);
 
   return (
     <div className="container mx-auto p-4 md:p-6">
