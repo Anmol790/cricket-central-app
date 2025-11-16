@@ -16,11 +16,12 @@ import { getTeams as getMockTeams, getMatches as getMockMatches, getPlayers as g
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, ArrowRight } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 export default function AdminPageClient() {
   const { firestore, user } = useFirebase();
@@ -398,7 +399,7 @@ export default function AdminPageClient() {
            <Card>
                 <CardHeader>
                     <CardTitle>Manage Matches</CardTitle>
-                    <CardDescription>Update match details and results.</CardDescription>
+                    <CardDescription>Update match details, results, and provide live scoring.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {matchesLoading ? <p>Loading matches...</p> : (
@@ -410,6 +411,7 @@ export default function AdminPageClient() {
                                         <TableHead>Date</TableHead>
                                         <TableHead>Venue</TableHead>
                                         <TableHead>Winner</TableHead>
+                                        <TableHead>Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -472,6 +474,13 @@ export default function AdminPageClient() {
                                                             <SelectItem value={match.team2Id}>{team2?.name}</SelectItem>
                                                         </SelectContent>
                                                     </Select>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Button asChild variant="outline" size="sm">
+                                                        <Link href={`/admin/matches/${match.id}/scoring`}>
+                                                            Live Score <ArrowRight className="ml-2 h-4 w-4" />
+                                                        </Link>
+                                                    </Button>
                                                 </TableCell>
                                             </TableRow>
                                         )
