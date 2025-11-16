@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFirebase, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch } from 'firebase/firestore';
+import { collection, doc, writeBatch, getDocs } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { Team, Admin, TopTeam, Match } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,7 +34,7 @@ export default function AdminPageClient() {
   const { data: topTeams, isLoading: topTeamsLoading } = useCollection<TopTeam>(topTeamsRef);
 
   const seedInitialData = async () => {
-    if (!firestore) return;
+    if (!firestore || !teamsRef || !matchesRef) return;
     setIsSeeding(true);
     toast({ title: "Setting up initial data...", description: "Please wait." });
     try {
@@ -43,8 +43,8 @@ export default function AdminPageClient() {
       // Seed Teams
       const mockTeams = getMockTeams();
       const teamsCollectionRef = collection(firestore, 'teams');
-      const existingTeams = await teamsRef?.get();
-      if (existingTeams?.empty) {
+      const existingTeams = await getDocs(teamsRef);
+      if (existingTeams.empty) {
         mockTeams.forEach(team => {
           const teamDocRef = doc(teamsCollectionRef, team.id);
           batch.set(teamDocRef, team);
@@ -54,8 +54,8 @@ export default function AdminPageClient() {
       // Seed Matches
       const mockMatches = getMockMatches();
       const matchesCollectionRef = collection(firestore, 'matches');
-      const existingMatches = await matchesRef?.get();
-       if (existingMatches?.empty) {
+      const existingMatches = await getDocs(matchesRef);
+       if (existingMatches.empty) {
         mockMatches.forEach(match => {
           const matchDocRef = doc(matchesCollectionRef, match.id);
           batch.set(matchDocRef, match);
