@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "team-logo-1",
+      "description": "AI Avengers team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1572506582268-82b2ea2d395f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzaGllbGQlMjBsb2dvfGVufDB8fHx8MTc2MzE4NDY5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "shield logo"
+    },
+    {
+      "id": "team-logo-2",
+      "description": "Insight Strikers team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1636301891216-d21cac94587a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxsaWdodG5pbmclMjBsb2dvfGVufDB8fHx8MTc2MzI2MDU5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lightning logo"
+    },
+    {
+      "id": "team-logo-3",
+      "description": "Bit Stream Blazzers team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1707385726750-693b9f7e63fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmaXJlJTIwbG9nb3xlbnwwfHx8fDE3NjMyNjA1OTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fire logo"
+    },
+    {
+      "id": "team-logo-4",
+      "description": "Pixel Predators team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1677144649497-238168e2339c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwYW50aGVyJTIwbG9nb3xlbnwwfHx8fDE3NjMyMzM4NDl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "panther logo"
+    },
+    {
+      "id": "team-logo-5",
+      "description": "Cloud Crusaders team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1693891156257-dd6e94199a20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxrbmlnaHQlMjBsb2dvfGVufDB8fHx8MTc2MzI2MDU5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "knight logo"
+    },
+    {
+      "id": "team-logo-6",
+      "description": "Neural Ninjas team logo",
+      "imageUrl": "https://images.unsplash.com/photo-1599686100490-c386c444baf1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxuaW5qYSUyMGxvZ298ZW58MHx8fHwxNzYzMTg2MjM4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ninja logo"
+    }
+  ]
 }

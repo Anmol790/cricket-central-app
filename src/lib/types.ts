@@ -1,0 +1,58 @@
+export type Team = {
+  id: string;
+  name: string;
+  logoUrl: string;
+};
+
+export type Player = {
+  id: string;
+  name: string;
+  role: 'Batsman' | 'Bowler' | 'All-rounder' | 'Wicket-keeper';
+  stats: {
+    matches: number;
+    runs: number;
+    wickets: number;
+    average: number;
+    strikeRate: number;
+  };
+  teamId: string;
+};
+
+export type Match = {
+  id: string;
+  team1Id: string;
+  team2Id: string;
+  date: string;
+  venue: string;
+  status: 'upcoming' | 'live' | 'completed';
+  result?: string;
+  score?: {
+    team1: {
+      runs: number;
+      wickets: number;
+      overs: number;
+    };
+    team2: {
+      runs: number;
+      wickets: number;
+      overs: number;
+    };
+  };
+  highlights?: string;
+  commentary?: Commentary[];
+};
+
+export type Commentary = {
+  over: number;
+  ball: number;
+  text: string;
+};
+
+export type Standing = {
+  teamId: string;
+  matchesPlayed: number;
+  wins: number;
+  losses: number;
+  points: number;
+  netRunRate: number;
+};
