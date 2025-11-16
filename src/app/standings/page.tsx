@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Image from 'next/image';
 import type { Team } from '@/lib/types';
+import { Crown, Star, ShieldCheck } from 'lucide-react';
 
 export default function StandingsPage() {
   const standings = getStandings();
@@ -13,6 +14,7 @@ export default function StandingsPage() {
 
   const topRunScorers = [...players].sort((a, b) => b.stats.runs - a.stats.runs).slice(0, 10);
   const topWicketTakers = [...players].sort((a, b) => b.stats.wickets - a.stats.wickets).slice(0, 10);
+  const bestFielders = [...players].sort((a, b) => b.stats.catches - a.stats.catches).slice(0, 10);
 
   const getTeam = (teamId: string): Team | undefined => teams.find(t => t.id === teamId);
   
@@ -87,10 +89,10 @@ export default function StandingsPage() {
             </Card>
         </TabsContent>
         <TabsContent value="players" className="mt-4">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-3">
             <Card>
               <CardHeader>
-                <CardTitle>Top Run Scorers</CardTitle>
+                <CardTitle className="flex items-center gap-2"><Crown className="text-amber-500" /> Top Run Scorers</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -116,7 +118,7 @@ export default function StandingsPage() {
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Top Wicket Takers</CardTitle>
+                <CardTitle className="flex items-center gap-2"><Star className="text-blue-500" /> Top Wicket Takers</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -134,6 +136,32 @@ export default function StandingsPage() {
                            <div className="text-sm text-muted-foreground">{getTeam(player.teamId)?.name}</div>
                         </TableCell>
                         <TableCell className="font-bold text-right">{player.stats.wickets}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+             <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><ShieldCheck className="text-green-500" /> Best Fielders</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Player</TableHead>
+                      <TableHead className="text-right">Catches</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {bestFielders.map((player) => (
+                      <TableRow key={player.id}>
+                        <TableCell>
+                           <div className="font-medium">{player.name}</div>
+                           <div className="text-sm text-muted-foreground">{getTeam(player.teamId)?.name}</div>
+                        </TableCell>
+                        <TableCell className="font-bold text-right">{player.stats.catches}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

@@ -11,25 +11,25 @@ const TEAMS: Team[] = [
 
 const PLAYERS: Player[] = [
   // AI Avengers
-  { id: 'p1', name: 'Captain Code', teamId: '1', role: 'All-rounder', stats: { matches: 5, runs: 250, wickets: 5, average: 50, strikeRate: 150 } },
-  { id: 'p2', name: 'Vector Volt', teamId: '1', role: 'Batsman', stats: { matches: 5, runs: 300, wickets: 0, average: 60, strikeRate: 130 } },
-  { id: 'p3', name: 'Kernel Knight', teamId: '1', role: 'Bowler', stats: { matches: 5, runs: 50, wickets: 10, average: 15, strikeRate: 80 } },
+  { id: 'p1', name: 'Captain Code', teamId: '1', role: 'All-rounder', gender: 'male', stats: { matches: 5, runs: 250, wickets: 5, average: 50, strikeRate: 150, catches: 3 } },
+  { id: 'p2', name: 'Vector Volt', teamId: '1', role: 'Batsman', gender: 'male', stats: { matches: 5, runs: 300, wickets: 0, average: 60, strikeRate: 130, catches: 1 } },
+  { id: 'p3', name: 'Kernel Knight', teamId: '1', role: 'Bowler', gender: 'female', stats: { matches: 5, runs: 50, wickets: 10, average: 15, strikeRate: 80, catches: 4 } },
 
   // Insight Strikers
-  { id: 'p4', name: 'Data Driver', teamId: '2', role: 'Batsman', stats: { matches: 5, runs: 280, wickets: 1, average: 56, strikeRate: 140 } },
-  { id: 'p5', name: 'Sparky Socket', teamId: '2', role: 'Bowler', stats: { matches: 5, runs: 40, wickets: 12, average: 10, strikeRate: 90 } },
+  { id: 'p4', name: 'Data Driver', teamId: '2', role: 'Batsman', gender: 'female', stats: { matches: 5, runs: 280, wickets: 1, average: 56, strikeRate: 140, catches: 2 } },
+  { id: 'p5', name: 'Sparky Socket', teamId: '2', role: 'Bowler', gender: 'male', stats: { matches: 5, runs: 40, wickets: 12, average: 10, strikeRate: 90, catches: 5 } },
 
   // Bit Stream Blazzers
-  { id: 'p6', name: 'Firewall Finn', teamId: '3', role: 'All-rounder', stats: { matches: 5, runs: 200, wickets: 7, average: 40, strikeRate: 160 } },
+  { id: 'p6', name: 'Firewall Finn', teamId: '3', role: 'All-rounder', gender: 'male', stats: { matches: 5, runs: 200, wickets: 7, average: 40, strikeRate: 160, catches: 6 } },
   
   // Pixel Predators
-  { id: 'p7', name: 'Render Rex', teamId: '4', role: 'Wicket-keeper', stats: { matches: 5, runs: 180, wickets: 0, average: 36, strikeRate: 120 } },
+  { id: 'p7', name: 'Render Rex', teamId: '4', role: 'Wicket-keeper', gender: 'female', stats: { matches: 5, runs: 180, wickets: 0, average: 36, strikeRate: 120, catches: 8 } },
 
   // Cloud Crusaders
-  { id: 'p8', name: 'API Arthur', teamId: '5', role: 'Batsman', stats: { matches: 5, runs: 320, wickets: 0, average: 80, strikeRate: 145 } },
+  { id: 'p8', name: 'API Arthur', teamId: '5', role: 'Batsman', gender: 'male', stats: { matches: 5, runs: 320, wickets: 0, average: 80, strikeRate: 145, catches: 1 } },
 
   // Neural Ninjas
-  { id: 'p9', name: 'Synapse Shadow', teamId: '6', role: 'Bowler', stats: { matches: 5, runs: 30, wickets: 15, average: 8, strikeRate: 70 } },
+  { id: 'p9', name: 'Synapse Shadow', teamId: '6', role: 'Bowler', gender: 'female', stats: { matches: 5, runs: 30, wickets: 15, average: 8, strikeRate: 70, catches: 7 } },
 ];
 
 const tomorrow = new Date();

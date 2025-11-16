@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { getTeams as getMockTeams, getMatches as getMockMatches, getPlayers as getMockPlayers } from '@/lib/data';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export default function AdminPageClient() {
   const { firestore, user } = useFirebase();
@@ -159,9 +160,10 @@ export default function AdminPageClient() {
     const newPlayer = {
       name: formData.get('playerName') as string,
       role: formData.get('playerRole') as Player['role'],
+      gender: formData.get('playerGender') as Player['gender'],
       teamId: selectedTeamId,
       // Default stats for a new player
-      stats: { matches: 0, runs: 0, wickets: 0, average: 0, strikeRate: 0 },
+      stats: { matches: 0, runs: 0, wickets: 0, average: 0, strikeRate: 0, catches: 0 },
     };
 
     addDocumentNonBlocking(collection(firestore, 'players'), newPlayer);
@@ -290,10 +292,10 @@ export default function AdminPageClient() {
                       <CardTitle>Add New Player</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <form className="flex flex-col md:flex-row gap-4" onSubmit={handleAddNewPlayer}>
-                        <Input name="playerName" placeholder="Player Name" required />
+                      <form className="grid grid-cols-1 md:grid-cols-4 gap-4" onSubmit={handleAddNewPlayer}>
+                        <Input name="playerName" placeholder="Player Name" required className="md:col-span-2" />
                         <Select name="playerRole" required defaultValue="Batsman">
-                          <SelectTrigger className="w-full md:w-[180px]">
+                          <SelectTrigger>
                             <SelectValue placeholder="Select a role" />
                           </SelectTrigger>
                           <SelectContent>
@@ -303,7 +305,21 @@ export default function AdminPageClient() {
                             <SelectItem value="Wicket-keeper">Wicket-keeper</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Button type="submit">Add Player</Button>
+                        <div className="flex flex-col space-y-2">
+                           <Label>Gender</Label>
+                            <RadioGroup name="playerGender" defaultValue="male" className="flex gap-4">
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="male" id="male" />
+                                    <Label htmlFor="male">Male</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="female" id="female" />
+                                    <Label htmlFor="female">Female</Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+
+                        <Button type="submit" className="md:col-span-4">Add Player</Button>
                       </form>
                     </CardContent>
                   </Card>
@@ -319,6 +335,7 @@ export default function AdminPageClient() {
                             <TableRow>
                               <TableHead>Name</TableHead>
                               <TableHead>Role</TableHead>
+                              <TableHead>Gender</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -326,10 +343,11 @@ export default function AdminPageClient() {
                               <TableRow key={player.id}>
                                 <TableCell className="font-medium">{player.name}</TableCell>
                                 <TableCell>{player.role}</TableCell>
+                                <TableCell className='capitalize'>{player.gender}</TableCell>
                               </TableRow>
                             )) : (
                               <TableRow>
-                                <TableCell colSpan={2} className="text-center text-muted-foreground">No players in this team yet.</TableCell>
+                                <TableCell colSpan={3} className="text-center text-muted-foreground">No players in this team yet.</TableCell>
                               </TableRow>
                             )}
                           </TableBody>

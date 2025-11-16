@@ -31,9 +31,11 @@ export default async function TeamDetailsPage({ params }: { params: { teamId: st
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Gender</TableHead>
                 <TableHead className="text-right">Matches</TableHead>
                 <TableHead className="text-right">Runs</TableHead>
                 <TableHead className="text-right">Wickets</TableHead>
+                <TableHead className="text-right">Catches</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -43,9 +45,11 @@ export default async function TeamDetailsPage({ params }: { params: { teamId: st
                   <TableCell>
                     <Badge variant="outline">{player.role}</Badge>
                   </TableCell>
+                  <TableCell className="capitalize">{player.gender}</TableCell>
                   <TableCell className="text-right">{player.stats.matches}</TableCell>
                   <TableCell className="text-right">{player.stats.runs}</TableCell>
                   <TableCell className="text-right">{player.stats.wickets}</TableCell>
+                  <TableCell className="text-right">{player.stats.catches}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

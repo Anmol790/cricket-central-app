@@ -9,12 +9,14 @@ export type Player = {
   id: string;
   name: string;
   role: 'Batsman' | 'Bowler' | 'All-rounder' | 'Wicket-keeper';
+  gender: 'male' | 'female';
   stats: {
     matches: number;
     runs: number;
     wickets: number;
     average: number;
     strikeRate: number;
+    catches: number;
   };
   teamId: string;
 };

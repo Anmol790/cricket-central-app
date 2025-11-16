@@ -58,14 +58,23 @@
         },
         "role": {
           "type": "string",
-          "description": "Role of the player (e.g., Batsman, Bowler, All-rounder)."
+          "description": "Role of the player (e.g., Batsman, Bowler, All-rounder, Wicket-keeper)."
+        },
+        "gender": {
+          "type": "string",
+          "description": "Gender of the player.",
+          "enum": [
+            "male",
+            "female"
+          ]
         }
       },
       "required": [
         "id",
         "teamId",
         "name",
-        "role"
+        "role",
+        "gender"
       ]
     },
     "Match": {
