@@ -7,12 +7,15 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { doc, setDoc } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged } from 'firebase/auth';
+import { useEffect } from 'react';
 
 export default function LoginPage() {
-  const { auth, firestore } = useFirebase();
+  const { auth, firestore, user, isUserLoading } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
@@ -20,45 +23,67 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (!isUserLoading && user) {
+        router.push('/admin');
+    }
+  }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (!auth) return;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User is signed in, see docs for a list of available properties
+        // https://firebase.google.com/docs/reference/js/firebase.User
+        setIsLoading(false);
+        router.push('/admin');
+      } else {
+        // User is signed out
+        setIsLoading(false);
+      }
+    }, (error) => {
+        toast({
+            title: 'Authentication Error',
+            description: error.message,
+            variant: 'destructive',
+        });
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [auth, router, toast]);
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !firestore) return;
     setIsLoading(true);
+    
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      // Create an admin role document
-      const adminRef = doc(firestore, 'roles_admin', user.uid);
-      await setDoc(adminRef, { username });
-      router.push('/admin');
+        const tempUser = await auth.createUserWithEmailAndPassword(email, password);
+        const adminRef = doc(firestore, 'roles_admin', tempUser.user.uid);
+        setDocumentNonBlocking(adminRef, { username }, { merge: false });
+        // The onAuthStateChanged listener will handle the redirect
     } catch (error: any) {
-      toast({
-        title: 'Sign Up Failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
+         toast({
+            title: 'Sign Up Failed',
+            description: error.message,
+            variant: 'destructive',
+        });
+        setIsLoading(false);
     }
   };
 
-  const handleSignIn = async (e: React.FormEvent) => {
+  const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) return;
     setIsLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push('/admin');
-    } catch (error: any) {
-      toast({
-        title: 'Sign In Failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    initiateEmailSignIn(auth, email, password);
+    // The onAuthStateChanged listener will handle the redirect
   };
+
+  if (isUserLoading || user) {
+      return <div>Loading...</div>
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -115,8 +140,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                  <Input
+                  <Label htmlFor="signup-email">Email</Label>                  <Input
                     id="signup-email"
                     type="email"
                     placeholder="admin@example.com"

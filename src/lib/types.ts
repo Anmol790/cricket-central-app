@@ -61,11 +61,9 @@ export type Standing = {
 };
 
 export type Admin = {
-  id: string;
   username: string;
 };
 
 export type TopTeam = {
-  id: string;
   teamId: string;
 };
