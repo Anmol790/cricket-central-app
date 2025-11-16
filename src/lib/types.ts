@@ -2,6 +2,7 @@ export type Team = {
   id: string;
   name: string;
   logoUrl: string;
+  pool?: 'A' | 'B';
 };
 
 export type Player = {
@@ -55,4 +56,14 @@ export type Standing = {
   losses: number;
   points: number;
   netRunRate: number;
+};
+
+export type Admin = {
+  id: string;
+  username: string;
+};
+
+export type TopTeam = {
+  id: string;
+  teamId: string;
 };
