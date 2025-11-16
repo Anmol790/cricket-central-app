@@ -1,14 +1,57 @@
-import { getMatchById, getTeamById } from '@/lib/data';
+import { getMatchById, getTeamById, getPlayersByTeamId } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { PageHeader } from '@/components/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MatchSummary } from '@/components/MatchSummary';
 import { AiInsights } from '@/components/AiInsights';
-import { Calendar, MapPin } from 'lucide-react';
-import type { Team } from '@/lib/types';
+import { Calendar, MapPin, Users } from 'lucide-react';
+import type { Team, Player } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { FullScorecard } from '@/components/FullScorecard';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+const SquadsTab = ({ team1, team2 }: { team1: Team; team2: Team }) => {
+  const team1Players = getPlayersByTeamId(team1.id);
+  const team2Players = getPlayersByTeamId(team2.id);
+
+  const renderSquadTable = (players: Player[], teamName: string) => (
+    <Card>
+      <CardHeader>
+        <CardTitle>{teamName} Squad</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Role</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {players.map(player => (
+              <TableRow key={player.id}>
+                <TableCell className="font-medium">{player.name}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">{player.role}</Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="grid md:grid-cols-2 gap-6">
+      {renderSquadTable(team1Players, team1.name)}
+      {renderSquadTable(team2Players, team2.name)}
+    </div>
+  )
+}
+
 
 export default function MatchPage({ params }: { params: { matchId: string } }) {
   const match = getMatchById(params.matchId);
@@ -52,13 +95,19 @@ export default function MatchPage({ params }: { params: { matchId: string } }) {
           </div>
       </div>
       
-      <FullScorecard match={match} team1={team1} team2={team2} />
-
-      <Tabs defaultValue="summary" className="mt-8">
-        <TabsList>
+      <Tabs defaultValue="scorecard" className="mt-8">
+        <TabsList className="grid w-full grid-cols-4 md:w-fit">
+          <TabsTrigger value="scorecard">Scorecard</TabsTrigger>
+          <TabsTrigger value="squads">Squads</TabsTrigger>
           <TabsTrigger value="summary">Match Summary</TabsTrigger>
           <TabsTrigger value="insights">AI Insights</TabsTrigger>
         </TabsList>
+        <TabsContent value="scorecard" className="mt-4">
+          <FullScorecard match={match} team1={team1} team2={team2} />
+        </TabsContent>
+        <TabsContent value="squads" className="mt-4">
+          <SquadsTab team1={team1} team2={team2} />
+        </TabsContent>
         <TabsContent value="summary" className="mt-4">
           <MatchSummary match={match} team1={team1} team2={team2} />
         </TabsContent>
