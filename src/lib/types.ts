@@ -5,20 +5,55 @@ export type Team = {
   pool: 'A' | 'B';
 };
 
+export type BattingStats = {
+  matches: number;
+  runs: number;
+  wickets: number;
+  average: number;
+  strikeRate: number;
+  catches: number;
+};
+
 export type Player = {
   id: string;
   name: string;
   role: 'Batsman' | 'Bowler' | 'All-rounder' | 'Wicket-keeper';
   gender: 'male' | 'female';
-  stats: {
-    matches: number;
-    runs: number;
-    wickets: number;
-    average: number;
-    strikeRate: number;
-    catches: number;
-  };
+  stats: BattingStats;
   teamId: string;
+};
+
+export type BatsmanScore = {
+  playerId: string;
+  name: string;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  dismissal?: string; // e.g., "c & b Player X", "run out (Player Y)", "not out"
+};
+
+export type BowlerScore = {
+  playerId: string;
+  name: string;
+  overs: number;
+  maidens: number;
+  runs: number;
+  wickets: number;
+};
+
+export type Innings = {
+  teamId: string;
+  batting: BatsmanScore[];
+  bowling: BowlerScore[];
+  totalRuns: number;
+  totalWickets: number;
+  overs: number;
+  extras: {
+    total: number;
+    wides: number;
+    noBalls: number;
+  };
 };
 
 export type Match = {
@@ -41,6 +76,8 @@ export type Match = {
       overs: number;
     };
   };
+  innings1?: Innings;
+  innings2?: Innings;
   highlights?: string;
   commentary?: Commentary[];
   winnerId?: string | null;

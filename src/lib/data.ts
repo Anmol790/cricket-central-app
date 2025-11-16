@@ -1,4 +1,4 @@
-import type { Team, Player, Match, Standing } from './types';
+import type { Team, Player, Match, Standing, Innings } from './types';
 
 const TEAMS: Team[] = [
   { id: '1', name: 'AI Avengers', logoUrl: 'https://picsum.photos/seed/ai-avengers/100/100', pool: 'A' },
@@ -14,10 +14,14 @@ const PLAYERS: Player[] = [
   { id: 'p1', name: 'Captain Code', teamId: '1', role: 'All-rounder', gender: 'male', stats: { matches: 5, runs: 250, wickets: 5, average: 50, strikeRate: 150, catches: 3 } },
   { id: 'p2', name: 'Vector Volt', teamId: '1', role: 'Batsman', gender: 'male', stats: { matches: 5, runs: 300, wickets: 0, average: 60, strikeRate: 130, catches: 1 } },
   { id: 'p3', name: 'Kernel Knight', teamId: '1', role: 'Bowler', gender: 'female', stats: { matches: 5, runs: 50, wickets: 10, average: 15, strikeRate: 80, catches: 4 } },
+  { id: 'p10', name: 'Recursive Rachel', teamId: '1', role: 'Batsman', gender: 'female', stats: { matches: 5, runs: 150, wickets: 0, average: 30, strikeRate: 110, catches: 2 } },
+
 
   // Insight Strikers
   { id: 'p4', name: 'Data Driver', teamId: '2', role: 'Batsman', gender: 'female', stats: { matches: 5, runs: 280, wickets: 1, average: 56, strikeRate: 140, catches: 2 } },
   { id: 'p5', name: 'Sparky Socket', teamId: '2', role: 'Bowler', gender: 'male', stats: { matches: 5, runs: 40, wickets: 12, average: 10, strikeRate: 90, catches: 5 } },
+  { id: 'p11', name: 'Query Queen', teamId: '2', role: 'All-rounder', gender: 'female', stats: { matches: 5, runs: 180, wickets: 4, average: 45, strikeRate: 125, catches: 3 } },
+
 
   // Bit Stream Blazzers
   { id: 'p6', name: 'Firewall Finn', teamId: '3', role: 'All-rounder', gender: 'male', stats: { matches: 5, runs: 200, wickets: 7, average: 40, strikeRate: 160, catches: 6 } },
@@ -40,6 +44,59 @@ const twoDaysAgo = new Date();
 twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
 
 
+const innings_m3_1: Innings = {
+  teamId: '5',
+  totalRuns: 165,
+  totalWickets: 8,
+  overs: 20,
+  extras: { total: 5, wides: 3, noBalls: 2},
+  batting: [
+    { playerId: 'p8', name: 'API Arthur', runs: 85, balls: 55, fours: 8, sixes: 3, dismissal: 'c Captain Code b Kernel Knight' },
+    { playerId: 'p-other', name: 'Steve Server', runs: 30, balls: 25, fours: 3, sixes: 0, dismissal: 'b Synapse Shadow' },
+    { playerId: 'p-other2', name: 'Laura Latency', runs: 15, balls: 20, fours: 1, sixes: 0, dismissal: 'run out' },
+    { playerId: 'p-other3', name: 'Gateway George', runs: 35, balls: 20, fours: 2, sixes: 2, dismissal: 'not out' },
+  ],
+  bowling: [
+    { playerId: 'p9', name: 'Synapse Shadow', overs: 4, maidens: 0, runs: 30, wickets: 3 },
+    { playerId: 'p-other-bowler', name: 'Ninja Ned', overs: 4, maidens: 0, runs: 40, wickets: 2 },
+  ]
+};
+
+const innings_m3_2: Innings = {
+  teamId: '6',
+  totalRuns: 169,
+  totalWickets: 5,
+  overs: 19.1,
+  extras: { total: 8, wides: 6, noBalls: 2},
+  batting: [
+    { playerId: 'p9', name: 'Synapse Shadow', runs: 45, balls: 30, fours: 5, sixes: 1, dismissal: 'not out' },
+    { playerId: 'p-other4', name: 'Dojo Dan', runs: 60, balls: 45, fours: 6, sixes: 2, dismissal: 'b API Arthur' },
+    { playerId: 'p-other5', name: 'Katana Kate', runs: 56, balls: 40, fours: 7, sixes: 0, dismissal: 'not out' },
+  ],
+  bowling: [
+     { playerId: 'p8', name: 'API Arthur', overs: 4, maidens: 0, runs: 35, wickets: 1 },
+     { playerId: 'p-other-bowler2', name: 'Serverless Sam', overs: 3.1, maidens: 0, runs: 45, wickets: 2 },
+  ]
+};
+
+const innings_m1_1: Innings = {
+  teamId: '1',
+  totalRuns: 180,
+  totalWickets: 4,
+  overs: 18.2,
+  extras: { total: 10, wides: 8, noBalls: 2},
+  batting: [
+    { playerId: 'p2', name: 'Vector Volt', runs: 75, balls: 45, fours: 8, sixes: 2, dismissal: 'c Data Driver b Sparky Socket' },
+    { playerId: 'p1', name: 'Captain Code', runs: 40, balls: 30, fours: 4, sixes: 1, dismissal: 'not out' },
+    { playerId: 'p10', name: 'Recursive Rachel', runs: 55, balls: 43, fours: 6, sixes: 0, dismissal: 'not out' },
+  ],
+  bowling: [
+    { playerId: 'p5', name: 'Sparky Socket', overs: 3.2, maidens: 0, runs: 35, wickets: 2 },
+    { playerId: 'p11', name: 'Query Queen', overs: 4, maidens: 0, runs: 40, wickets: 1 },
+  ]
+}
+
+
 const MATCHES: Match[] = [
   { 
     id: 'm1', 
@@ -53,7 +110,8 @@ const MATCHES: Match[] = [
       team1: { runs: 180, wickets: 4, overs: 18.2 },
       team2: { runs: 0, wickets: 0, overs: 0 },
     },
-    highlights: "Vector Volt scored a quick 50. AI Avengers are on track for a big total."
+    innings1: innings_m1_1,
+    highlights: "Vector Volt scored a quick 75. AI Avengers are on track for a big total."
   },
   { 
     id: 'm2', 
@@ -76,6 +134,8 @@ const MATCHES: Match[] = [
       team1: { runs: 165, wickets: 8, overs: 20 },
       team2: { runs: 169, wickets: 5, overs: 19.1 },
     },
+    innings1: innings_m3_1,
+    innings2: innings_m3_2,
     result: 'Neural Ninjas won by 5 wickets',
     winnerId: '6',
     highlights: 'A thrilling chase by Neural Ninjas, with Synapse Shadow hitting the winning runs. API Arthur scored a valiant 85 for the Crusaders.'

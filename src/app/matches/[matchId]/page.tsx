@@ -3,12 +3,12 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { PageHeader } from '@/components/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Scorecard } from '@/components/Scorecard';
 import { MatchSummary } from '@/components/MatchSummary';
 import { AiInsights } from '@/components/AiInsights';
 import { Calendar, MapPin } from 'lucide-react';
 import type { Team } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import { FullScorecard } from '@/components/FullScorecard';
 
 export default function MatchPage({ params }: { params: { matchId: string } }) {
   const match = getMatchById(params.matchId);
@@ -51,8 +51,8 @@ export default function MatchPage({ params }: { params: { matchId: string } }) {
               <span>{match.venue}</span>
           </div>
       </div>
-
-      <Scorecard match={match} team1={team1} team2={team2} />
+      
+      <FullScorecard match={match} team1={team1} team2={team2} />
 
       <Tabs defaultValue="summary" className="mt-8">
         <TabsList>

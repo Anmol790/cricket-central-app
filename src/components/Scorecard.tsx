@@ -1,3 +1,6 @@
+// This component is no longer used and can be removed.
+// It has been replaced by the more detailed FullScorecard.tsx component.
+// Keeping it here for reference, but it's safe to delete.
 'use client';
 import type { FC } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
