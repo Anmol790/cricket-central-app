@@ -4,8 +4,7 @@ import Image from 'next/image';
 import { PageHeader } from '@/components/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MatchSummary } from '@/components/MatchSummary';
-import { AiInsights } from '@/components/AiInsights';
-import { Calendar, MapPin, Users } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import type { Team, Player } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { FullScorecard } from '@/components/FullScorecard';
@@ -53,8 +52,9 @@ const SquadsTab = ({ team1, team2 }: { team1: Team; team2: Team }) => {
 }
 
 
-export default function MatchPage({ params }: { params: { matchId: string } }) {
-  const match = getMatchById(params.matchId);
+export default async function MatchPage({ params }: { params: { matchId: string } }) {
+  const awaitedParams = await params;
+  const match = getMatchById(awaitedParams.matchId);
 
   if (!match) {
     notFound();
@@ -96,11 +96,10 @@ export default function MatchPage({ params }: { params: { matchId: string } }) {
       </div>
       
       <Tabs defaultValue="scorecard" className="mt-8">
-        <TabsList className="grid w-full grid-cols-4 md:w-fit">
+        <TabsList className="grid w-full grid-cols-3 md:w-fit">
           <TabsTrigger value="scorecard">Scorecard</TabsTrigger>
           <TabsTrigger value="squads">Squads</TabsTrigger>
           <TabsTrigger value="summary">Match Summary</TabsTrigger>
-          <TabsTrigger value="insights">AI Insights</TabsTrigger>
         </TabsList>
         <TabsContent value="scorecard" className="mt-4">
           <FullScorecard match={match} team1={team1} team2={team2} />
@@ -110,9 +109,6 @@ export default function MatchPage({ params }: { params: { matchId: string } }) {
         </TabsContent>
         <TabsContent value="summary" className="mt-4">
           <MatchSummary match={match} team1={team1} team2={team2} />
-        </TabsContent>
-        <TabsContent value="insights" className="mt-4">
-          <AiInsights match={match} />
         </TabsContent>
       </Tabs>
     </div>
