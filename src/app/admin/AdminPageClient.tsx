@@ -16,6 +16,11 @@ import { getTeams as getMockTeams, getMatches as getMockMatches, getPlayers as g
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { CalendarIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 export default function AdminPageClient() {
   const { firestore, user } = useFirebase();
@@ -169,6 +174,12 @@ export default function AdminPageClient() {
     addDocumentNonBlocking(collection(firestore, 'players'), newPlayer);
     (e.target as HTMLFormElement).reset();
     toast({ title: "Player Added", description: `${newPlayer.name} has been added to the team.` });
+  };
+
+  const handleMatchUpdate = (matchId: string, field: keyof Match, value: any) => {
+    if (!firestore) return;
+    const matchDocRef = doc(firestore, 'matches', matchId);
+    setDocumentNonBlocking(matchDocRef, { [field]: value }, { merge: true });
   };
 
   const playersForSelectedTeam = players?.filter(p => p.teamId === selectedTeamId) || [];
@@ -391,46 +402,83 @@ export default function AdminPageClient() {
                 </CardHeader>
                 <CardContent>
                     {matchesLoading ? <p>Loading matches...</p> : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Match</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Winner</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {matches?.map(match => {
-                                    const team1 = teams?.find(t => t.id === match.team1Id);
-                                    const team2 = teams?.find(t => t.id === match.team2Id);
-                                    return (
-                                        <TableRow key={match.id}>
-                                            <TableCell className="font-medium">{team1?.name} vs {team2?.name}</TableCell>
-                                            <TableCell>{match.status}</TableCell>
-                                            <TableCell>
-                                                <Select
-                                                    defaultValue={match.winnerId || 'none'}
-                                                    onValueChange={(value) => {
-                                                        if (!firestore) return;
-                                                        const matchDocRef = doc(firestore, 'matches', match.id);
-                                                        setDocumentNonBlocking(matchDocRef, { winnerId: value === 'none' ? null : value, status: value === 'none' ? match.status : 'completed' }, { merge: true });
-                                                    }}
-                                                >
-                                                    <SelectTrigger className="w-[180px]">
-                                                        <SelectValue placeholder="Select Winner" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="none">None</SelectItem>
-                                                        <SelectItem value={match.team1Id}>{team1?.name}</SelectItem>
-                                                        <SelectItem value={match.team2Id}>{team2?.name}</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </TableCell>
-                                        </TableRow>
-                                    )
-                                })}
-                            </TableBody>
-                        </Table>
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Match</TableHead>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead>Venue</TableHead>
+                                        <TableHead>Winner</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {matches?.map(match => {
+                                        const team1 = teams?.find(t => t.id === match.team1Id);
+                                        const team2 = teams?.find(t => t.id === match.team2Id);
+                                        return (
+                                            <TableRow key={match.id}>
+                                                <TableCell className="font-medium min-w-[200px]">{team1?.name} vs {team2?.name}</TableCell>
+                                                <TableCell>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant={"outline"}
+                                                                className={cn(
+                                                                "w-[200px] justify-start text-left font-normal",
+                                                                !match.date && "text-muted-foreground"
+                                                                )}
+                                                            >
+                                                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                {match.date ? format(new Date(match.date), "PPP") : <span>Pick a date</span>}
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-auto p-0">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={new Date(match.date)}
+                                                                onSelect={(date) => handleMatchUpdate(match.id, 'date', date?.toISOString())}
+                                                                initialFocus
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                </TableCell>
+                                                 <TableCell>
+                                                    <Input 
+                                                        defaultValue={match.venue}
+                                                        onBlur={(e) => handleMatchUpdate(match.id, 'venue', e.target.value)}
+                                                        className="w-[180px]"
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Select
+                                                        defaultValue={match.winnerId || 'none'}
+                                                        onValueChange={(value) => {
+                                                            const updates: Partial<Match> = { winnerId: value === 'none' ? null : value };
+                                                            if (value !== 'none') {
+                                                                updates.status = 'completed';
+                                                            }
+                                                            if (!firestore) return;
+                                                            const matchDocRef = doc(firestore, 'matches', match.id);
+                                                            setDocumentNonBlocking(matchDocRef, updates, { merge: true });
+                                                        }}
+                                                    >
+                                                        <SelectTrigger className="w-[180px]">
+                                                            <SelectValue placeholder="Select Winner" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="none">None</SelectItem>
+                                                            <SelectItem value={match.team1Id}>{team1?.name}</SelectItem>
+                                                            <SelectItem value={match.team2Id}>{team2?.name}</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </TableCell>
+                                            </TableRow>
+                                        )
+                                    })}
+                                </TableBody>
+                            </Table>
+                        </div>
                     )}
                 </CardContent>
             </Card>
