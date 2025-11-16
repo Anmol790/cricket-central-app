@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "Team": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Team",
+      "type": "object",
+      "description": "Represents a cricket team in the league.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the team."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the team (e.g., AI Avengers)."
+        },
+        "pool": {
+          "type": "string",
+          "description": "Pool the team is assigned to (e.g., 'A' or 'B')."
+        },
+        "coachName": {
+          "type": "string",
+          "description": "Name of team coach."
+        },
+        "captainName": {
+          "type": "string",
+          "description": "Name of team captain."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "pool"
+      ]
+    },
+    "Player": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Player",
+      "type": "object",
+      "description": "Represents a player in the cricket league.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the player."
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Reference to Team. (Relationship: Team 1:N Player)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the player."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth of the player.",
+          "format": "date"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the player (e.g., Batsman, Bowler, All-rounder)."
+        }
+      },
+      "required": [
+        "id",
+        "teamId",
+        "name",
+        "role"
+      ]
+    },
+    "Match": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Match",
+      "type": "object",
+      "description": "Represents a match between two teams.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the match."
+        },
+        "team1Id": {
+          "type": "string",
+          "description": "Reference to Team (Team 1). (Relationship: Team 1:N Match)"
+        },
+        "team2Id": {
+          "type": "string",
+          "description": "Reference to Team (Team 2). (Relationship: Team 1:N Match)"
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "Date and time of the match.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location where the match is being played."
+        },
+        "winnerId": {
+          "type": "string",
+          "description": "Reference to Team. The winning team of the match. Can be null if the match is not yet completed or is a draw."
+        }
+      },
+      "required": [
+        "id",
+        "team1Id",
+        "team2Id",
+        "dateTime",
+        "location"
+      ]
+    },
+    "MatchSummary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MatchSummary",
+      "type": "object",
+      "description": "Represents a summary of a specific match.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the match summary."
+        },
+        "matchId": {
+          "type": "string",
+          "description": "Reference to Match. (Relationship: Match 1:1 MatchSummary)"
+        },
+        "summaryText": {
+          "type": "string",
+          "description": "A textual summary of the match."
+        },
+        "highlights": {
+          "type": "string",
+          "description": "Key highlights from the match, powered by AI."
+        }
+      },
+      "required": [
+        "id",
+        "matchId",
+        "summaryText",
+        "highlights"
+      ]
+    },
+    "PlayerMatchStatistic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PlayerMatchStatistic",
+      "type": "object",
+      "description": "Represents statistics for a player in a specific match.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the player match statistic."
+        },
+        "playerId": {
+          "type": "string",
+          "description": "Reference to Player. (Relationship: Player 1:N PlayerMatchStatistic)"
+        },
+        "matchId": {
+          "type": "string",
+          "description": "Reference to Match. (Relationship: Match 1:N PlayerMatchStatistic)"
+        },
+        "runsScored": {
+          "type": "number",
+          "description": "Number of runs scored by the player in the match."
+        },
+        "wicketsTaken": {
+          "type": "number",
+          "description": "Number of wickets taken by the player in the match."
+        },
+        "catchesTaken": {
+          "type": "number",
+          "description": "Number of catches taken by the player in the match."
+        }
+      },
+      "required": [
+        "id",
+        "playerId",
+        "matchId",
+        "runsScored",
+        "wicketsTaken",
+        "catchesTaken"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents an administrator user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the administrator user."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the administrator."
+        }
+      },
+      "required": [
+        "id",
+        "username"
+      ]
+    },
+    "Leaderboard": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Leaderboard",
+      "type": "object",
+      "description": "Represents the standings and rankings of teams.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the leaderboard entry."
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Reference to Team. (Relationship: Team 1:N Leaderboard)"
+        },
+        "wins": {
+          "type": "number",
+          "description": "Number of matches won by the team."
+        },
+        "losses": {
+          "type": "number",
+          "description": "Number of matches lost by the team."
+        },
+        "points": {
+          "type": "number",
+          "description": "Total points earned by the team."
+        }
+      },
+      "required": [
+        "id",
+        "teamId",
+        "wins",
+        "losses",
+        "points"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/teams/{teamId}",
+        "definition": {
+          "entityName": "Team",
+          "schema": {
+            "$ref": "#/backend/entities/Team"
+          },
+          "description": "Stores team information. Only admins can create, update, or delete teams. The existence of `/roles_admin/{uid}` controls access. ",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "Unique identifier for the team."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/players/{playerId}",
+        "definition": {
+          "entityName": "Player",
+          "schema": {
+            "$ref": "#/backend/entities/Player"
+          },
+          "description": "Stores player information. Player data can only be modified by admins.",
+          "params": [
+            {
+              "name": "playerId",
+              "description": "Unique identifier for the player."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/matches/{matchId}",
+        "definition": {
+          "entityName": "Match",
+          "schema": {
+            "$ref": "#/backend/entities/Match"
+          },
+          "description": "Stores match schedules and results. Accessible only by admins. The existence of `/roles_admin/{uid}` controls access.",
+          "params": [
+            {
+              "name": "matchId",
+              "description": "Unique identifier for the match."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/matches/{matchId}/summary",
+        "definition": {
+          "entityName": "MatchSummary",
+          "schema": {
+            "$ref": "#/backend/entities/MatchSummary"
+          },
+          "description": "Stores match summaries. Accessible only by admins.",
+          "params": [
+            {
+              "name": "matchId",
+              "description": "Unique identifier for the match."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/players/{playerId}/statistics/{statisticId}",
+        "definition": {
+          "entityName": "PlayerMatchStatistic",
+          "schema": {
+            "$ref": "#/backend/entities/PlayerMatchStatistic"
+          },
+          "description": "Stores match statistics for each player.  Data accessible only by admins.",
+          "params": [
+            {
+              "name": "playerId",
+              "description": "Unique identifier for the player."
+            },
+            {
+              "name": "statisticId",
+              "description": "Unique identifier for the player's match statistic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Collection to store administrator user IDs. Existence of a document signifies admin role.  This enables role-based access control without custom claims.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the administrator user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/leaderboard/{leaderboardId}",
+        "definition": {
+          "entityName": "Leaderboard",
+          "schema": {
+            "$ref": "#/backend/entities/Leaderboard"
+          },
+          "description": "Stores leaderboard data for each team. Only admins can modify leaderboard entries.",
+          "params": [
+            {
+              "name": "leaderboardId",
+              "description": "Unique identifier for the leaderboard entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/top_teams/{teamId}",
+        "definition": {
+          "entityName": "Leaderboard",
+          "schema": {
+            "$ref": "#/backend/entities/Leaderboard"
+          },
+          "description": "Stores the top 4 teams for quick retrieval. Only admins can manage this data. Document ID corresponds to the `teamId` field.",
+          "params": [
+            {
+              "name": "teamId",
+              "description": "Unique identifier for the team, corresponding to the 'teamId' field."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Cricket Central application, emphasizing secure access control, scalability, and debuggability. The structure incorporates the principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure robust security rules and efficient data management. A key design aspect involves segregating admin-controlled content and user-specific data to simplify access control and prevent unauthorized access.\n\n**Authorization Independence:** To avoid hierarchical authorization dependencies, we leverage denormalization. For instance, the `teams` collection does not store data linked to the admin, access is controlled by `/roles_admin/{uid}` collection. This avoids `get()` calls in security rules and ensures atomic operations.\n\n**Admin Role:** The admin role is managed through the `/roles_admin/{uid}` collection. The presence of a document with the admin's UID in this collection grants administrative privileges. This simplifies the security rules for admin-controlled collections such as `teams`, `matches`, and configuration settings.\n\n**QAPs Support:** The design supports secure `list` operations. For admin-controlled collections (e.g., `teams`, `matches`), only admins can list these. User-specific data (e.g., player statistics) is segregated under the `/players/{playerId}/statistics/{statisticId}` path, allowing users to access only their data.  The `matches` and `teams` collections allow listing by admins to manage the league effectively.\n\n**Top 4 Teams:** The `/top_teams/{teamId}` collection stores the top 4 teams qualifying. This allows for quick and efficient retrieval of the top teams without needing to query the entire leaderboard. The document id `teamId` matches the `teamId` field. Access is limited to admins via role check."
+  }
+}

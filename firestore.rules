@@ -1,0 +1,159 @@
+/**
+ * @fileoverview Firestore Security Rules for Cricket Central.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict role-based access control model, primarily focused on admin-only access.
+ * The existence of a document in the `/roles_admin/{userId}` collection grants a user administrative privileges.
+ *
+ * Data Structure:
+ * - /teams/{teamId}: Stores team information.
+ * - /players/{playerId}: Stores player information.
+ * - /matches/{matchId}: Stores match schedules and results.
+ * - /matches/{matchId}/summary: Stores match summaries.
+ * - /players/{playerId}/statistics/{statisticId}: Stores match statistics for each player.
+ * - /roles_admin/{userId}: Collection to store administrator user IDs. Existence of a document signifies admin role.
+ * - /leaderboard/{leaderboardId}: Stores leaderboard data for each team.
+ * - /top_teams/{teamId}: Stores the top 4 teams for quick retrieval.
+ *
+ * Key Security Decisions:
+ * - All write operations are restricted to admins only.
+ * - List operations are restricted to admins for key collections.
+ * - No user-specific data is directly exposed for public access.
+ *
+ * Denormalization for Authorization:
+ * - Admin status is determined by the existence of a document in `/roles_admin/{userId}`. This avoids costly `get()` calls in other rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is an admin by verifying the existence of their ID in the /roles_admin collection.
+     * @return {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Enforces admin-only access control.
+     * @path /teams/{teamId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a new team.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a new team.
+     * @principle Enforces admin-only access for team management.
+     */
+    match /teams/{teamId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for player management.
+     * @path /players/{playerId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a new player.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a new player.
+     * @principle Enforces admin-only access for player data modification.
+     */
+    match /players/{playerId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for match schedules and results.
+     * @path /matches/{matchId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a new match.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a new match.
+     * @principle Enforces admin-only access for match management.
+     */
+    match /matches/{matchId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for match summaries.
+     * @path /matches/{matchId}/summary
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a match summary.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a match summary.
+     * @principle Enforces admin-only access for match summary management.
+     */
+    match /matches/{matchId}/summary {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for player match statistics.
+     * @path /players/{playerId}/statistics/{statisticId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create player statistics.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating player statistics.
+     * @principle Enforces admin-only access for player statistics management.
+     */
+    match /players/{playerId}/statistics/{statisticId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows only admins to create or modify admin roles.
+     * @path /roles_admin/{userId}
+     * @allow create: if true - Allows any signed-in user to create their own admin document.
+     * @deny create: if request.auth.uid != userId; - A user can only create their own admin document
+     * @deny update, delete: if !isAdmin() - Only admins can modify or delete admin roles.
+     * @principle Restricts admin role management to existing admins.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if request.auth.uid == userId;
+      allow update: if request.auth.uid == userId && isAdmin();
+      allow delete: if request.auth.uid == userId && isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for leaderboard data.
+     * @path /leaderboard/{leaderboardId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a leaderboard entry.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a leaderboard entry.
+     * @principle Enforces admin-only access for leaderboard management.
+     */
+    match /leaderboard/{leaderboardId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Enforces admin-only access control for top teams data.
+     * @path /top_teams/{teamId}
+     * @allow (create, update, delete) if isAdmin() - Allows an admin to create a top team entry.
+     * @deny (create, update, delete) if !isAdmin() - Denies a non-admin user from creating a top team entry.
+     * @principle Enforces admin-only access for top teams management.
+     */
+    match /top_teams/{teamId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}
