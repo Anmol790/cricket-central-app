@@ -3,9 +3,9 @@
 import type { FC } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { Match, Team, Innings } from '@/lib/types';
+import type { Match, Team, Innings, BatsmanScore, BowlerScore } from '@/lib/types';
 import Image from 'next/image';
+import { Separator } from './ui/separator';
 
 type FullScorecardProps = {
   match: Match;
@@ -55,7 +55,7 @@ const InningsCard: FC<{ innings: Innings; team: Team; isLive: boolean }> = ({ in
                     <TableCell className="text-right">{batsman.balls}</TableCell>
                     <TableCell className="text-right">{batsman.fours}</TableCell>
                     <TableCell className="text-right">{batsman.sixes}</TableCell>
-                    <TableCell className="text-right">{(batsman.runs / batsman.balls * 100).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{(batsman.balls > 0 ? (batsman.runs / batsman.balls * 100) : 0).toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -85,7 +85,7 @@ const InningsCard: FC<{ innings: Innings; team: Team; isLive: boolean }> = ({ in
                     <TableCell className="text-right">{bowler.maidens}</TableCell>
                     <TableCell className="text-right">{bowler.runs}</TableCell>
                     <TableCell className="text-right font-bold">{bowler.wickets}</TableCell>
-                    <TableCell className="text-right">{(bowler.runs / bowler.overs).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">{(bowler.overs > 0 ? (bowler.runs / bowler.overs) : 0).toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -96,6 +96,41 @@ const InningsCard: FC<{ innings: Innings; team: Team; isLive: boolean }> = ({ in
     </Card>
   );
 };
+
+
+const OnPitchDisplay: FC<{ onPitch: { batsmen: [BatsmanScore, BatsmanScore], bowler: BowlerScore } }> = ({ onPitch }) => {
+  const [batsman1, batsman2] = onPitch.batsmen;
+  const { bowler } = onPitch;
+
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <CardTitle>On The Pitch</CardTitle>
+      </CardHeader>
+      <CardContent className="grid md:grid-cols-3 gap-6">
+        <div className="md:col-span-2 space-y-4">
+            <h3 className="font-semibold text-muted-foreground">Current Batsmen</h3>
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <p className="font-bold text-lg">{batsman1.name}</p>
+                    <p className="text-lg">{batsman1.runs} <span className="text-sm text-muted-foreground">({batsman1.balls})</span></p>
+                </div>
+                 <div>
+                    <p className="font-bold text-lg">{batsman2.name}</p>
+                    <p className="text-lg">{batsman2.runs} <span className="text-sm text-muted-foreground">({batsman2.balls})</span></p>
+                </div>
+            </div>
+        </div>
+        <div className="space-y-2">
+            <h3 className="font-semibold text-muted-foreground">Current Bowler</h3>
+            <p className="font-bold text-lg">{bowler.name}</p>
+            <p>{bowler.wickets}/{bowler.runs} <span className="text-sm text-muted-foreground">({bowler.overs})</span></p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+
+}
 
 
 export const FullScorecard: FC<FullScorecardProps> = ({ match, team1, team2 }) => {
@@ -123,31 +158,21 @@ export const FullScorecard: FC<FullScorecardProps> = ({ match, team1, team2 }) =
     );
   }
 
-  const defaultTab = match.innings2 ? `innings-2` : 'innings-1';
-
   return (
-    <>
+    <div className="space-y-6">
       {match.result && (
          <p className="text-center mb-4 font-semibold text-primary text-lg">
             {match.result}
           </p>
       )}
-      <Tabs defaultValue={defaultTab}>
-        <TabsList className="grid w-full grid-cols-2">
-            {match.innings1 && <TabsTrigger value="innings-1">{team1.name}'s Innings</TabsTrigger>}
-            {match.innings2 && <TabsTrigger value="innings-2">{team2.name}'s Innings</TabsTrigger>}
-        </TabsList>
-        {match.innings1 && (
-            <TabsContent value="innings-1" className="mt-4">
-                <InningsCard innings={match.innings1} team={team1} isLive={match.status === 'live'} />
-            </TabsContent>
-        )}
-         {match.innings2 && (
-            <TabsContent value="innings-2" className="mt-4">
-                 <InningsCard innings={match.innings2} team={team2} isLive={match.status === 'live'} />
-            </TabsContent>
-        )}
-      </Tabs>
-    </>
+
+      {match.status === 'live' && match.onPitch && (
+          <OnPitchDisplay onPitch={match.onPitch} />
+      )}
+      
+      {match.innings1 && <InningsCard innings={match.innings1} team={team1} isLive={match.status === 'live'} />}
+      
+      {match.innings2 && <InningsCard innings={match.innings2} team={team2} isLive={match.status === 'live'} />}
+    </div>
   );
 };

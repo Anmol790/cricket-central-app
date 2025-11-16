@@ -1,4 +1,4 @@
-import type { Team, Player, Match, Standing, Innings } from './types';
+import type { Team, Player, Match, Standing, Innings, OnPitch } from './types';
 
 const TEAMS: Team[] = [
   { id: '1', name: 'AI Avengers', logoUrl: 'https://picsum.photos/seed/ai-avengers/100/100', pool: 'A' },
@@ -94,7 +94,15 @@ const innings_m1_1: Innings = {
     { playerId: 'p5', name: 'Sparky Socket', overs: 3.2, maidens: 0, runs: 35, wickets: 2 },
     { playerId: 'p11', name: 'Query Queen', overs: 4, maidens: 0, runs: 40, wickets: 1 },
   ]
-}
+};
+
+const onPitch: OnPitch = {
+    batsmen: [
+        { playerId: 'p1', name: 'Captain Code', runs: 40, balls: 30, fours: 4, sixes: 1, dismissal: 'not out' },
+        { playerId: 'p10', name: 'Recursive Rachel', runs: 55, balls: 43, fours: 6, sixes: 0, dismissal: 'not out' }
+    ],
+    bowler: { playerId: 'p5', name: 'Sparky Socket', overs: 3.2, maidens: 0, runs: 35, wickets: 2 }
+};
 
 
 const MATCHES: Match[] = [
@@ -110,6 +118,7 @@ const MATCHES: Match[] = [
       team1: { runs: 180, wickets: 4, overs: 18.2 },
       team2: { runs: 0, wickets: 0, overs: 0 },
     },
+    onPitch: onPitch,
     innings1: innings_m1_1,
     highlights: "Vector Volt scored a quick 75. AI Avengers are on track for a big total."
   },

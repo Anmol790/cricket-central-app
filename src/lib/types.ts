@@ -1,3 +1,4 @@
+
 export type Team = {
   id: string;
   name: string;
@@ -56,6 +57,11 @@ export type Innings = {
   };
 };
 
+export type OnPitch = {
+  batsmen: [BatsmanScore, BatsmanScore];
+  bowler: BowlerScore;
+};
+
 export type Match = {
   id: string;
   team1Id: string;
@@ -78,6 +84,7 @@ export type Match = {
   };
   innings1?: Innings;
   innings2?: Innings;
+  onPitch?: OnPitch;
   highlights?: string;
   commentary?: Commentary[];
   winnerId?: string | null;
