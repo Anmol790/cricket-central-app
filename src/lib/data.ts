@@ -1,12 +1,12 @@
 import type { Team, Player, Match, Standing } from './types';
 
 const TEAMS: Team[] = [
-  { id: '1', name: 'AI Avengers', logoUrl: 'https://picsum.photos/seed/ai-avengers/100/100' },
-  { id: '2', name: 'Insight Strikers', logoUrl: 'https://picsum.photos/seed/insight-strikers/100/100' },
-  { id: '3', name: 'Bit Stream Blazzers', logoUrl: 'https://picsum.photos/seed/bit-stream-blazzers/100/100' },
-  { id: '4', name: 'Pixel Predators', logoUrl: 'https://picsum.photos/seed/pixel-predators/100/100' },
-  { id: '5', name: 'Cloud Crusaders', logoUrl: 'https://picsum.photos/seed/cloud-crusaders/100/100' },
-  { id: '6', name: 'Neural Ninjas', logoUrl: 'https://picsum.photos/seed/neural-ninjas/100/100' },
+  { id: '1', name: 'AI Avengers', logoUrl: 'https://picsum.photos/seed/ai-avengers/100/100', pool: 'A' },
+  { id: '2', name: 'Insight Strikers', logoUrl: 'https://picsum.photos/seed/insight-strikers/100/100', pool: 'A' },
+  { id: '3', name: 'Bit Stream Blazzers', logoUrl: 'https://picsum.photos/seed/bit-stream-blazzers/100/100', pool: 'A' },
+  { id: '4', name: 'Pixel Predators', logoUrl: 'https://picsum.photos/seed/pixel-predators/100/100', pool: 'B' },
+  { id: '5', name: 'Cloud Crusaders', logoUrl: 'https://picsum.photos/seed/cloud-crusaders/100/100', pool: 'B' },
+  { id: '6', name: 'Neural Ninjas', logoUrl: 'https://picsum.photos/seed/neural-ninjas/100/100', pool: 'B' },
 ];
 
 const PLAYERS: Player[] = [
@@ -48,6 +48,7 @@ const MATCHES: Match[] = [
     date: new Date().toISOString(), 
     venue: 'Silicon Valley Stadium', 
     status: 'live',
+    stage: 'pool',
     score: {
       team1: { runs: 180, wickets: 4, overs: 18.2 },
       team2: { runs: 0, wickets: 0, overs: 0 },
@@ -56,11 +57,12 @@ const MATCHES: Match[] = [
   },
   { 
     id: 'm2', 
-    team1Id: '3', 
-    team2Id: '4', 
+    team1Id: '4', 
+    team2Id: '5', 
     date: tomorrow.toISOString(), 
     venue: 'Binary Park', 
-    status: 'upcoming' 
+    status: 'upcoming',
+    stage: 'pool',
   },
   { 
     id: 'm3', 
@@ -69,11 +71,13 @@ const MATCHES: Match[] = [
     date: yesterday.toISOString(), 
     venue: 'The Cloud Arena', 
     status: 'completed',
+    stage: 'pool',
     score: {
       team1: { runs: 165, wickets: 8, overs: 20 },
       team2: { runs: 169, wickets: 5, overs: 19.1 },
     },
     result: 'Neural Ninjas won by 5 wickets',
+    winnerId: '6',
     highlights: 'A thrilling chase by Neural Ninjas, with Synapse Shadow hitting the winning runs. API Arthur scored a valiant 85 for the Crusaders.'
   },
   { 
@@ -83,22 +87,26 @@ const MATCHES: Match[] = [
     date: twoDaysAgo.toISOString(), 
     venue: 'Silicon Valley Stadium', 
     status: 'completed',
+    stage: 'pool',
     score: {
       team1: { runs: 205, wickets: 5, overs: 20 },
       team2: { runs: 180, wickets: 9, overs: 20 },
     },
     result: 'AI Avengers won by 25 runs',
+    winnerId: '1',
     highlights: 'Captain Code led from the front with an all-round performance.'
   },
 ];
 
 const STANDINGS: Standing[] = [
+  // Pool A
   { teamId: '1', matchesPlayed: 1, wins: 1, losses: 0, points: 2, netRunRate: 1.25 },
-  { teamId: '6', matchesPlayed: 1, wins: 1, losses: 0, points: 2, netRunRate: 0.85 },
   { teamId: '2', matchesPlayed: 0, wins: 0, losses: 0, points: 0, netRunRate: 0.0 },
+  { teamId: '3', matchesPlayed: 1, wins: 0, losses: 1, points: 0, netRunRate: -1.25 },
+  // Pool B
+  { teamId: '6', matchesPlayed: 1, wins: 1, losses: 0, points: 2, netRunRate: 0.85 },
   { teamId: '4', matchesPlayed: 0, wins: 0, losses: 0, points: 0, netRunRate: 0.0 },
   { teamId: '5', matchesPlayed: 1, wins: 0, losses: 1, points: 0, netRunRate: -0.85 },
-  { teamId: '3', matchesPlayed: 1, wins: 0, losses: 1, points: 0, netRunRate: -1.25 },
 ].sort((a, b) => b.points - a.points || b.netRunRate - a.netRunRate);
 
 

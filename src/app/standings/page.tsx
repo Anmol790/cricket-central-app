@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Image from 'next/image';
+import type { Team } from '@/lib/types';
 
 export default function StandingsPage() {
   const standings = getStandings();
@@ -13,8 +14,48 @@ export default function StandingsPage() {
   const topRunScorers = [...players].sort((a, b) => b.stats.runs - a.stats.runs).slice(0, 10);
   const topWicketTakers = [...players].sort((a, b) => b.stats.wickets - a.stats.wickets).slice(0, 10);
 
-  const getTeamName = (teamId: string) => teams.find(t => t.id === teamId)?.name || 'Unknown';
-  const getTeamLogo = (teamId: string) => teams.find(t => t.id === teamId)?.logoUrl || '';
+  const getTeam = (teamId: string): Team | undefined => teams.find(t => t.id === teamId);
+  
+  const poolAStandings = standings.filter(s => getTeam(s.teamId)?.pool === 'A');
+  const poolBStandings = standings.filter(s => getTeam(s.teamId)?.pool === 'B');
+
+  const renderStandingsTable = (standingsData: typeof standings) => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-[50px]">Pos</TableHead>
+          <TableHead>Team</TableHead>
+          <TableHead className="text-center">Played</TableHead>
+          <TableHead className="text-center">Won</TableHead>
+          <TableHead className="text-center">Lost</TableHead>
+          <TableHead className="text-center">Points</TableHead>
+          <TableHead className="text-right">NRR</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {standingsData.map((standing, index) => {
+          const team = getTeam(standing.teamId);
+          if (!team) return null;
+          return (
+            <TableRow key={standing.teamId}>
+              <TableCell className="font-medium">{index + 1}</TableCell>
+              <TableCell>
+                <div className="flex items-center gap-3">
+                  <Image src={team.logoUrl} alt={team.name} width={24} height={24} className="rounded-full" data-ai-hint="team logo" />
+                  <span className="font-medium">{team.name}</span>
+                </div>
+              </TableCell>
+              <TableCell className="text-center">{standing.matchesPlayed}</TableCell>
+              <TableCell className="text-center">{standing.wins}</TableCell>
+              <TableCell className="text-center">{standing.losses}</TableCell>
+              <TableCell className="font-bold text-center">{standing.points}</TableCell>
+              <TableCell className="text-right">{standing.netRunRate.toFixed(3)}</TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
+  );
 
   return (
     <div className="container mx-auto p-4 md:p-6">
@@ -27,45 +68,23 @@ export default function StandingsPage() {
           <TabsTrigger value="teams">Team Standings</TabsTrigger>
           <TabsTrigger value="players">Player Leaderboards</TabsTrigger>
         </TabsList>
-        <TabsContent value="teams" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>League Table</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[50px]">Pos</TableHead>
-                    <TableHead>Team</TableHead>
-                    <TableHead className="text-center">Played</TableHead>
-                    <TableHead className="text-center">Won</TableHead>
-                    <TableHead className="text-center">Lost</TableHead>
-                    <TableHead className="text-center">Points</TableHead>
-                    <TableHead className="text-right">NRR</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {standings.map((standing, index) => (
-                    <TableRow key={standing.teamId}>
-                      <TableCell className="font-medium">{index + 1}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Image src={getTeamLogo(standing.teamId)} alt={getTeamName(standing.teamId)} width={24} height={24} className="rounded-full" data-ai-hint="team logo" />
-                          <span className="font-medium">{getTeamName(standing.teamId)}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">{standing.matchesPlayed}</TableCell>
-                      <TableCell className="text-center">{standing.wins}</TableCell>
-                      <TableCell className="text-center">{standing.losses}</TableCell>
-                      <TableCell className="font-bold text-center">{standing.points}</TableCell>
-                      <TableCell className="text-right">{standing.netRunRate.toFixed(3)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+        <TabsContent value="teams" className="mt-4 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Pool A</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {renderStandingsTable(poolAStandings)}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Pool B</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {renderStandingsTable(poolBStandings)}
+              </CardContent>
+            </Card>
         </TabsContent>
         <TabsContent value="players" className="mt-4">
           <div className="grid gap-6 md:grid-cols-2">
@@ -86,7 +105,7 @@ export default function StandingsPage() {
                       <TableRow key={player.id}>
                         <TableCell>
                           <div className="font-medium">{player.name}</div>
-                          <div className="text-sm text-muted-foreground">{getTeamName(player.teamId)}</div>
+                          <div className="text-sm text-muted-foreground">{getTeam(player.teamId)?.name}</div>
                         </TableCell>
                         <TableCell className="font-bold text-right">{player.stats.runs}</TableCell>
                       </TableRow>
@@ -112,7 +131,7 @@ export default function StandingsPage() {
                       <TableRow key={player.id}>
                         <TableCell>
                            <div className="font-medium">{player.name}</div>
-                           <div className="text-sm text-muted-foreground">{getTeamName(player.teamId)}</div>
+                           <div className="text-sm text-muted-foreground">{getTeam(player.teamId)?.name}</div>
                         </TableCell>
                         <TableCell className="font-bold text-right">{player.stats.wickets}</TableCell>
                       </TableRow>

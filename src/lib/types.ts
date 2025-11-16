@@ -2,7 +2,7 @@ export type Team = {
   id: string;
   name: string;
   logoUrl: string;
-  pool?: 'A' | 'B';
+  pool: 'A' | 'B';
 };
 
 export type Player = {
@@ -41,6 +41,8 @@ export type Match = {
   };
   highlights?: string;
   commentary?: Commentary[];
+  winnerId?: string | null;
+  stage: 'pool' | 'semifinal' | 'final' | 'third-place';
 };
 
 export type Commentary = {
