@@ -8,11 +8,11 @@ import { Label } from '@/components/ui/label';
 import { useFirebase, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, writeBatch, getDocs } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { Team, Admin, TopTeam, Match } from '@/lib/types';
+import type { Team, Admin, TopTeam, Match, Player } from '@/lib/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Image from 'next/image';
-import { getTeams as getMockTeams, getMatches as getMockMatches } from '@/lib/data';
+import { getTeams as getMockTeams, getMatches as getMockMatches, getPlayers as getMockPlayers } from '@/lib/data';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -20,6 +20,7 @@ export default function AdminPageClient() {
   const { firestore, user } = useFirebase();
   const { toast } = useToast();
   const [isSeeding, setIsSeeding] = useState(false);
+  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
 
   const adminRef = useMemoFirebase(() => user ? doc(firestore, 'roles_admin', user.uid) : null, [firestore, user]);
   const { data: admin, isLoading: isAdminLoading } = useDoc<Admin>(adminRef);
@@ -30,11 +31,21 @@ export default function AdminPageClient() {
   const matchesRef = useMemoFirebase(() => firestore ? collection(firestore, 'matches') : null, [firestore]);
   const { data: matches, isLoading: matchesLoading } = useCollection<Match>(matchesRef);
 
+  const playersRef = useMemoFirebase(() => firestore ? collection(firestore, 'players') : null, [firestore]);
+  const { data: players, isLoading: playersLoading } = useCollection<Player>(playersRef);
+
   const topTeamsRef = useMemoFirebase(() => firestore ? collection(firestore, 'top_teams') : null, [firestore]);
   const { data: topTeams, isLoading: topTeamsLoading } = useCollection<TopTeam>(topTeamsRef);
 
+  useEffect(() => {
+    if (teams && teams.length > 0 && !selectedTeamId) {
+      setSelectedTeamId(teams[0].id);
+    }
+  }, [teams, selectedTeamId]);
+
+
   const seedInitialData = async () => {
-    if (!firestore || !teamsRef || !matchesRef) return;
+    if (!firestore || !teamsRef || !matchesRef || !playersRef) return;
     setIsSeeding(true);
     toast({ title: "Setting up initial data...", description: "Please wait." });
     try {
@@ -59,6 +70,17 @@ export default function AdminPageClient() {
         mockMatches.forEach(match => {
           const matchDocRef = doc(matchesCollectionRef, match.id);
           batch.set(matchDocRef, match);
+        });
+      }
+
+      // Seed Players
+      const mockPlayers = getMockPlayers();
+      const playersCollectionRef = collection(firestore, 'players');
+      const existingPlayers = await getDocs(playersRef);
+      if (existingPlayers.empty) {
+        mockPlayers.forEach(player => {
+          const playerDocRef = doc(playersCollectionRef); // Auto-generate ID
+          batch.set(playerDocRef, { ...player, id: playerDocRef.id }); // Save with generated ID
         });
       }
       
@@ -128,7 +150,26 @@ export default function AdminPageClient() {
     (e.target as HTMLFormElement).reset();
      toast({ title: "Team Added", description: `${newTeam.name} has been added.` });
   };
+  
+  const handleAddNewPlayer = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!firestore || !selectedTeamId) return;
 
+    const formData = new FormData(e.currentTarget);
+    const newPlayer = {
+      name: formData.get('playerName') as string,
+      role: formData.get('playerRole') as Player['role'],
+      teamId: selectedTeamId,
+      // Default stats for a new player
+      stats: { matches: 0, runs: 0, wickets: 0, average: 0, strikeRate: 0 },
+    };
+
+    addDocumentNonBlocking(collection(firestore, 'players'), newPlayer);
+    (e.target as HTMLFormElement).reset();
+    toast({ title: "Player Added", description: `${newPlayer.name} has been added to the team.` });
+  };
+
+  const playersForSelectedTeam = players?.filter(p => p.teamId === selectedTeamId) || [];
 
   return (
     <div className="container mx-auto p-4 md:p-6">
@@ -153,8 +194,9 @@ export default function AdminPageClient() {
 
 
       <Tabs defaultValue="teams">
-        <TabsList className="grid w-full grid-cols-3 md:w-fit">
+        <TabsList className="grid w-full grid-cols-4 md:w-fit">
           <TabsTrigger value="teams">Manage Teams</TabsTrigger>
+          <TabsTrigger value="players">Manage Players</TabsTrigger>
           <TabsTrigger value="top-teams">Top 4 Qualifiers</TabsTrigger>
           <TabsTrigger value="matches">Manage Matches</TabsTrigger>
         </TabsList>
@@ -220,6 +262,86 @@ export default function AdminPageClient() {
             </CardContent>
           </Card>
         </TabsContent>
+         <TabsContent value="players" className="mt-4 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Manage Players</CardTitle>
+              <CardDescription>Add or edit players for each team.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="team-select">Select a Team</Label>
+                <Select value={selectedTeamId || ''} onValueChange={setSelectedTeamId}>
+                  <SelectTrigger id="team-select">
+                    <SelectValue placeholder="Select a team to manage" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {teams?.map(team => (
+                      <SelectItem key={team.id} value={team.id}>{team.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {selectedTeamId && (
+                <>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Add New Player</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <form className="flex flex-col md:flex-row gap-4" onSubmit={handleAddNewPlayer}>
+                        <Input name="playerName" placeholder="Player Name" required />
+                        <Select name="playerRole" required defaultValue="Batsman">
+                          <SelectTrigger className="w-full md:w-[180px]">
+                            <SelectValue placeholder="Select a role" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Batsman">Batsman</SelectItem>
+                            <SelectItem value="Bowler">Bowler</SelectItem>
+                            <SelectItem value="All-rounder">All-rounder</SelectItem>
+                            <SelectItem value="Wicket-keeper">Wicket-keeper</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button type="submit">Add Player</Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Player Roster</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {playersLoading ? <p>Loading players...</p> : (
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Name</TableHead>
+                              <TableHead>Role</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {playersForSelectedTeam.length > 0 ? playersForSelectedTeam.map((player) => (
+                              <TableRow key={player.id}>
+                                <TableCell className="font-medium">{player.name}</TableCell>
+                                <TableCell>{player.role}</TableCell>
+                              </TableRow>
+                            )) : (
+                              <TableRow>
+                                <TableCell colSpan={2} className="text-center text-muted-foreground">No players in this team yet.</TableCell>
+                              </TableRow>
+                            )}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </CardContent>
+                  </Card>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
         <TabsContent value="top-teams" className="mt-4">
           <Card>
             <CardHeader>
@@ -273,7 +395,7 @@ export default function AdminPageClient() {
                                                     onValueChange={(value) => {
                                                         if (!firestore) return;
                                                         const matchDocRef = doc(firestore, 'matches', match.id);
-                                                        setDocumentNonBlocking(matchDocRef, { winnerId: value === 'none' ? null : value }, { merge: true });
+                                                        setDocumentNonBlocking(matchDocRef, { winnerId: value === 'none' ? null : value, status: value === 'none' ? match.status : 'completed' }, { merge: true });
                                                     }}
                                                 >
                                                     <SelectTrigger className="w-[180px]">
